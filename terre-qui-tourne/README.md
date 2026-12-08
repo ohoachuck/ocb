@@ -6,6 +6,10 @@ Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec 
 
 ![Capture](shots/2.jpg)
 
+![Capture](shots/3.jpg)
+
+![Capture](shots/4.jpg)
+
 ## Ce que cette app demande
 
 - `location.read`
