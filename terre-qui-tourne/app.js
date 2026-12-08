@@ -8,13 +8,14 @@
     rapide: { label: 'Rapide · un tour en 10 s', period: 10 }
   };
 
-  let prefs = { speed: 'normale', dayNight: true, capitals: true, planes: true };
+  let prefs = { speed: 'normale', dayNight: true, capitals: true, planes: true, ufos: true };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (s && SPEEDS[s.speed]) prefs.speed = s.speed;
     if (s && typeof s.dayNight === 'boolean') prefs.dayNight = s.dayNight;
     if (s && typeof s.capitals === 'boolean') prefs.capitals = s.capitals;
     if (s && typeof s.planes === 'boolean') prefs.planes = s.planes;
+    if (s && typeof s.ufos === 'boolean') prefs.ufos = s.ufos;
   } catch (e) { /* stockage indisponible */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -22,7 +23,7 @@
   const starsCv = $('stars'), cv = $('globe'), head = $('head'), panel = $('panel');
   const marksCv = $('marks'), mctx = marksCv.getContext('2d');
   const playBtn = $('play'), dnBtn = $('dn'), stateEl = $('state'), sunEl = $('sun');
-  const capsBtn = $('caps'), planesBtn = $('planes');
+  const capsBtn = $('caps'), planesBtn = $('planes'), ufosBtn = $('ufos');
   const speedBtns = Array.from(document.querySelectorAll('#speeds button'));
 
   // ---------- état ----------
@@ -337,6 +338,7 @@
     dnBtn.setAttribute('aria-checked', String(prefs.dayNight));
     capsBtn.setAttribute('aria-checked', String(prefs.capitals));
     planesBtn.setAttribute('aria-checked', String(prefs.planes));
+    ufosBtn.setAttribute('aria-checked', String(prefs.ufos));
     updateInfo();
   }
 
@@ -349,6 +351,7 @@
   dnBtn.addEventListener('click', () => { prefs.dayNight = !prefs.dayNight; save(); syncUI(); });
   capsBtn.addEventListener('click', () => { prefs.capitals = !prefs.capitals; selected = -1; save(); syncUI(); });
   planesBtn.addEventListener('click', () => { prefs.planes = !prefs.planes; save(); syncUI(); });
+  ufosBtn.addEventListener('click', () => { prefs.ufos = !prefs.ufos; save(); syncUI(); });
 
   // ---------- projection ----------
   // v : vecteur terrestre (x, y, z), éventuellement au-dessus de la surface.
@@ -361,6 +364,151 @@
     const vz = v[2] * st + a * ct;
     const R = radius();
     return { x: cx + b * R, y: cy - qy * R, z: vz, r2: b * b + qy * qy };
+  }
+
+  // ---------- Lune (visible en dézoomant) ----------
+  const MOON_D = 2.4, MOON_R = 0.27, MOON_PERIOD = 30, MOON_INC = 5.1 * Math.PI / 180;
+  const MARIA = [[-0.25, -0.3, 0.28], [0.2, -0.15, 0.22], [0.05, 0.25, 0.2], [-0.35, 0.2, 0.14], [0.35, 0.35, 0.1]];
+  let moonA = 0.8;
+  function moonVec() {
+    const phi = lon + moonA;
+    return [MOON_D * Math.cos(phi), MOON_D * Math.sin(phi), MOON_D * Math.sin(MOON_INC) * Math.sin(moonA)];
+  }
+  function drawMoon(dt) {
+    if (!paused) moonA += dt * 2 * Math.PI / MOON_PERIOD;
+    moonA %= 2 * Math.PI;
+    const ma = Math.max(0, Math.min(1, (0.72 - zoom) / 0.22));
+    if (ma <= 0) return;
+    const p = proj(moonVec());
+    const R = radius(), rm = MOON_R * R;
+    // direction du Soleil vue depuis l'écran (x à droite, y vers le bas, z vers nous)
+    let sx, sy, sz;
+    if (prefs.dayNight) {
+      const s = sunNow.v;
+      const cL = Math.cos(lon), sL = Math.sin(lon), ct = Math.cos(tilt), st = Math.sin(tilt);
+      const a = s[0] * cL + s[1] * sL;
+      sx = -s[0] * sL + s[1] * cL;
+      sy = -(s[2] * ct - a * st);
+      sz = s[2] * st + a * ct;
+    } else {
+      const n = Math.hypot(0.45, 0.5, 0.75);
+      sx = -0.45 / n; sy = -0.5 / n; sz = 0.75 / n;
+    }
+    const th = Math.atan2(sy, sx);
+    mctx.save();
+    mctx.globalAlpha = ma;
+    if (p.z < 0 && Math.hypot(p.x - cx, p.y - cy) < R + rm) {
+      mctx.beginPath();
+      mctx.rect(0, 0, W, H);
+      mctx.arc(cx, cy, R, 0, Math.PI * 2);
+      mctx.clip('evenodd');
+    }
+    const g = mctx.createRadialGradient(p.x, p.y, rm * 0.8, p.x, p.y, rm * 1.8);
+    g.addColorStop(0, 'rgba(220,225,240,0.18)'); g.addColorStop(1, 'rgba(220,225,240,0)');
+    mctx.fillStyle = g;
+    mctx.beginPath(); mctx.arc(p.x, p.y, rm * 1.8, 0, Math.PI * 2); mctx.fill();
+    // face sombre (lumière cendrée)
+    mctx.fillStyle = '#2a2f3c';
+    mctx.beginPath(); mctx.arc(p.x, p.y, rm, 0, Math.PI * 2); mctx.fill();
+    // partie éclairée
+    mctx.translate(p.x, p.y); mctx.rotate(th);
+    mctx.beginPath();
+    mctx.arc(0, 0, rm, -Math.PI / 2, Math.PI / 2, false);
+    mctx.ellipse(0, 0, Math.max(0.001, rm * Math.abs(sz)), rm, 0, Math.PI / 2, -Math.PI / 2, sz < 0);
+    mctx.closePath();
+    mctx.save();
+    mctx.clip();
+    mctx.rotate(-th);
+    const lg = mctx.createRadialGradient(-rm * 0.3, -rm * 0.3, 0, 0, 0, rm);
+    lg.addColorStop(0, '#f2efe6'); lg.addColorStop(1, '#bdb9ae');
+    mctx.fillStyle = lg;
+    mctx.fillRect(-rm, -rm, rm * 2, rm * 2);
+    mctx.fillStyle = 'rgba(110,110,115,0.35)';
+    for (const m of MARIA) {
+      mctx.beginPath(); mctx.arc(m[0] * rm, m[1] * rm, m[2] * rm, 0, Math.PI * 2); mctx.fill();
+    }
+    mctx.restore();
+    mctx.restore();
+  }
+
+  // ---------- ovnis (Antarctique → Lune) ----------
+  const ufos = [];
+  let ufoNext = 1.2;
+  function spawnUfo() {
+    const lo = Math.random() * 360 - 180, la = -76 - Math.random() * 10;
+    ufos.push({ s: unit(la, lo), t: 0, dur: 6 + Math.random() * 3, ph: Math.random() * 6.28 });
+  }
+  function ufoPos(u, t) {
+    const M = moonVec(), S = u.s;
+    const C = [S[0] * 2.4, S[1] * 2.4, S[2] * 2.4];
+    const e = t * t * (3 - 2 * t);
+    const a = (1 - e) * (1 - e), b = 2 * (1 - e) * e, c = e * e;
+    return [S[0] * a + C[0] * b + M[0] * c, S[1] * a + C[1] * b + M[1] * c, S[2] * a + C[2] * b + M[2] * c];
+  }
+  function drawSaucer(x, y, s, al, nowMs, ph) {
+    mctx.save();
+    mctx.globalAlpha = al;
+    mctx.translate(x, y);
+    const g = mctx.createRadialGradient(0, 0, 0, 0, 0, 16 * s);
+    g.addColorStop(0, 'rgba(120,255,170,0.45)'); g.addColorStop(1, 'rgba(120,255,170,0)');
+    mctx.fillStyle = g;
+    mctx.beginPath(); mctx.arc(0, 0, 16 * s, 0, Math.PI * 2); mctx.fill();
+    mctx.fillStyle = 'rgba(160,255,220,0.85)';
+    mctx.beginPath(); mctx.ellipse(0, -2 * s, 4 * s, 3.6 * s, 0, Math.PI, 0); mctx.fill();
+    mctx.fillStyle = '#c9d2de';
+    mctx.strokeStyle = 'rgba(10,20,40,0.6)'; mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.ellipse(0, 0, 9 * s, 2.8 * s, 0, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const on = Math.sin(nowMs / 160 + k * 2.1 + ph) > 0;
+      mctx.fillStyle = on ? '#7dffb0' : '#3a6a55';
+      mctx.beginPath(); mctx.arc((k - 1) * 4.5 * s, 0.6 * s, 1.1 * s, 0, Math.PI * 2); mctx.fill();
+    }
+    mctx.restore();
+  }
+  function drawUfos(dt, nowMs, zs) {
+    if (!prefs.ufos) { ufos.length = 0; return; }
+    ufoNext -= dt;
+    if (ufoNext <= 0) {
+      if (ufos.length < 4) spawnUfo();
+      ufoNext = 2.5 + Math.random() * 4;
+    }
+    for (let n = ufos.length - 1; n >= 0; n--) {
+      const u = ufos[n];
+      u.t += dt / u.dur;
+      if (u.t >= 1) { ufos.splice(n, 1); continue; }
+      // lueur au décollage
+      if (u.t < 0.15) {
+        const sp = proj(u.s);
+        if (sp.z > 0) {
+          const k = (1 - u.t / 0.15) * Math.min(1, sp.z * 4);
+          const rr = 14 * zs;
+          const g = mctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, rr);
+          g.addColorStop(0, 'rgba(150,255,190,' + (0.8 * k).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(150,255,190,0)');
+          mctx.fillStyle = g;
+          mctx.beginPath(); mctx.arc(sp.x, sp.y, rr, 0, Math.PI * 2); mctx.fill();
+        }
+      }
+      // traînée
+      const t0 = Math.max(0, u.t - 0.12), steps = 10;
+      let prevP = null;
+      mctx.lineWidth = 1.6; mctx.lineCap = 'round';
+      for (let s = 0; s <= steps; s++) {
+        const p = proj(ufoPos(u, t0 + (u.t - t0) * s / steps));
+        if (prevP && visible(p) && visible(prevP)) {
+          mctx.strokeStyle = 'rgba(130,255,180,' + (0.5 * s / steps).toFixed(3) + ')';
+          mctx.beginPath(); mctx.moveTo(prevP.x, prevP.y); mctx.lineTo(p.x, p.y); mctx.stroke();
+        }
+        prevP = p;
+      }
+      const p = proj(ufoPos(u, u.t));
+      if (!visible(p)) continue;
+      const grow = Math.min(1, 0.3 + u.t / 0.08);
+      const shrink = u.t > 0.85 ? (1 - u.t) / 0.15 : 1;
+      const sc = Math.max(0.6, zs) * 0.9 * grow * shrink;
+      if (sc <= 0.02) continue;
+      drawSaucer(p.x, p.y, sc, Math.min(1, shrink * 1.5), nowMs, u.ph);
+    }
   }
 
   // ---------- capitales et avions ----------
@@ -435,6 +583,8 @@
     mctx.clearRect(0, 0, W, H);
     const zs = Math.min(2, Math.sqrt(zoom));
 
+    drawMoon(dt);
+
     if (prefs.capitals) {
       if (selected >= 0 && nowMs > selUntil) selected = -1;
       const showAll = zoom >= 1.7;
@@ -504,6 +654,8 @@
     } else {
       for (const f of flights) { f.t += dt / f.dur; if (f.t >= 1) Object.assign(f, newFlight(f.b, 0)); }
     }
+
+    drawUfos(dt, nowMs, zs);
   }
 
   function handleTap(x, y) {
@@ -523,7 +675,7 @@
   const pts = new Map();
   let lastX = 0, lastY = 0, lastT = 0, vel = 0, pinchD = 0, pinchZ = 1;
   let tapX = 0, tapY = 0, tapT = 0, tapOK = false;
-  const clampZoom = (z) => Math.min(3.2, Math.max(0.5, z));
+  const clampZoom = (z) => Math.min(3.2, Math.max(0.3, z));
   const radius = () => base * zoom;
   function dist() { const a = Array.from(pts.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
   function startDrag(p) { dragging = true; lastX = p.x; lastY = p.y; lastT = performance.now(); vel = 0; }

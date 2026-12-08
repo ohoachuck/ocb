@@ -16,5 +16,5 @@ Sous licence MIT.
 - **[Créateur de devis](createur-de-devis/)** — Créer, gérer, prévisualiser, exporter et partager des devis professionnels en PDF avec historique local.
 - **[Disponibilité domaine](disponibilite-domaine/)** — Vérifier la disponibilité de domaines avec une recherche WHOIS/RDAP et afficher des résultats compacts et lisibles.
 - **[T’es Triste](t-es-triste/)** — Un Tetris classique jouable sur iPhone avec des contrôles tactiles réactifs, du son, une musique désactivable séparément, un arrière-plan animé léger et la sauvegarde automatique de la partie en cours.
-- **[Terre qui tourne](terre-qui-tourne/)** — Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions qui volent autour et un point qui pulse à l'endroit où l'on se trouve.
+- **[Terre qui tourne](terre-qui-tourne/)** — Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions, un point qui pulse là où l'on se trouve, la Lune qui tourne autour quand on dézoome et des ovnis qui décollent de l'Antarctique vers la Lune.
 <!-- fin de la liste -->

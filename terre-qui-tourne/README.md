@@ -1,6 +1,6 @@
 # Terre qui tourne
 
-Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions qui volent autour et un point qui pulse à l'endroit où l'on se trouve.
+Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions, un point qui pulse là où l'on se trouve, la Lune qui tourne autour quand on dézoome et des ovnis qui décollent de l'Antarctique vers la Lune.
 
 ![Capture](shots/1.jpg)
 

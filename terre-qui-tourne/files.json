@@ -1,19 +1,19 @@
 {
   "files" : [
     {
-      "bytes" : 30135,
+      "bytes" : 36508,
       "path" : "app.js",
-      "sha256" : "58dbd675ae1768bd2cb4a17a3b53650d9133bc6838571e583572683bca63f08c"
+      "sha256" : "bc89318079102c07972364c3300f43b5d2305479333e90f6d7eb22d85e9b944e"
     },
     {
-      "bytes" : 2892,
+      "bytes" : 3144,
       "path" : "index.html",
-      "sha256" : "ecad6c12d7213ab65d75c12ef00789085d6b81527caa441264cd55c431bc73e4"
+      "sha256" : "85c01a0a0712c6a320b56efa014f847344826cc54503e2fbbcefdeceee16fc81"
     },
     {
-      "bytes" : 734,
+      "bytes" : 812,
       "path" : "manifest.json",
-      "sha256" : "6e1309c61b9350564981bad3fe371ee8ba4979108e877570054afb6f95a4e62b"
+      "sha256" : "9f5842222148ed60a6ae9312240eb2f2b67f782d3357adbe61a684af96acd341"
     },
     {
       "bytes" : 4020,
