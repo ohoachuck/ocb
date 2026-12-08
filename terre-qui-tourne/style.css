@@ -1,0 +1,105 @@
+:root {
+  --space: #02040b;
+  --head-ink: #e9eefb;
+  --head-line: #121a2e;
+  --panel: #0b1222;
+  --panel-line: #1c2742;
+  --ink: #e9eefb;
+  --muted: #8c99b7;
+  --accent: #ffc35a;
+  --accent-ink: #1d1404;
+  --seg: #141d33;
+  --seg-ink: #b9c4dd;
+  --track: #26324f;
+  --knob: #e9eefb;
+  --focus: #ffc35a;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --space: #16234a;
+    --head-ink: #f6f2e8;
+    --head-line: #23336a;
+    --panel: #f6f2e8;
+    --panel-line: #ddd5c3;
+    --ink: #1a2132;
+    --muted: #5a6276;
+    --accent: #d06d12;
+    --accent-ink: #ffffff;
+    --seg: #e7e0d0;
+    --seg-ink: #3b4356;
+    --track: #cfc6b2;
+    --knob: #ffffff;
+    --focus: #d06d12;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--space); color: var(--ink);
+  font-family: ui-rounded, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+#stars, #globe, #marks { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#marks { pointer-events: none; }
+#globe { touch-action: none; outline: none; }
+#globe:focus-visible { box-shadow: inset 0 0 0 3px var(--focus); }
+.nogl { position: fixed; left: 24px; right: 24px; top: 40%; text-align: center; color: var(--head-ink); font-size: 17px; line-height: 1.4; }
+
+.head {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2;
+  padding: calc(env(safe-area-inset-top) + 10px) 20px 12px;
+  background: var(--space);
+  border-bottom: 1px solid var(--head-line);
+  user-select: none; -webkit-user-select: none;
+}
+.head h1 {
+  margin: 0; text-align: center; font-size: 17px; font-weight: 650;
+  letter-spacing: .04em; color: var(--head-ink);
+}
+
+.panel {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  max-width: 560px; margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--panel-line); border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  padding: 14px 16px calc(env(safe-area-inset-bottom) + 12px);
+  display: grid; gap: 12px;
+  user-select: none; -webkit-user-select: none;
+}
+.row { display: flex; align-items: center; gap: 14px; }
+button { font: inherit; color: inherit; user-select: none; -webkit-user-select: none; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.play {
+  flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center;
+}
+.play .i-play { display: none; }
+.play.paused .i-play { display: block; }
+.play.paused .i-pause { display: none; }
+.info { min-width: 0; flex: 1; }
+.state { font-size: 16px; font-weight: 600; }
+.sun { font-size: 13.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; user-select: text; -webkit-user-select: text; }
+
+.seg {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  background: var(--seg); border-radius: 14px; padding: 4px;
+}
+.seg button {
+  min-height: 44px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--seg-ink); font-size: 15px; font-weight: 550;
+}
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; width: 100%; border: 0; background: transparent;
+  padding: 0 2px; font-size: 16px; text-align: left; color: var(--ink);
+}
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: -8px; }
+.track { flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--track); position: relative; transition: background .2s; }
+.knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.switch[aria-checked="true"] .track { background: var(--accent); }
+.switch[aria-checked="true"] .knob { transform: translateX(20px); }

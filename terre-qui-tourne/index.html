@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Terre qui tourne</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="globe" tabindex="0" role="application" aria-roledescription="globe" aria-label="Globe terrestre. Faites glisser pour le faire tourner, pincez pour zoomer, touchez un point pour voir le nom de la capitale. Au clavier : flèches pour tourner, plus et moins pour zoomer, espace pour pause."></canvas>
+<canvas id="marks" aria-hidden="true"></canvas>
+<p id="nogl" class="nogl" hidden>Cet appareil ne parvient pas à dessiner le globe en 3D (WebGL indisponible).</p>
+
+<header id="head" class="head">
+  <h1>Terre qui tourne</h1>
+</header>
+
+<section id="panel" class="panel" aria-label="Commandes">
+  <div class="row">
+    <button id="play" class="play" type="button" aria-label="Mettre en pause">
+      <svg class="i-pause" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+    </button>
+    <div class="info">
+      <div id="state" class="state" aria-live="polite"></div>
+      <div id="sun" class="sun"></div>
+    </div>
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Vitesse de rotation" id="speeds">
+    <button type="button" role="radio" data-speed="reel" aria-checked="false">Réelle</button>
+    <button type="button" role="radio" data-speed="lente" aria-checked="false">Lente</button>
+    <button type="button" role="radio" data-speed="normale" aria-checked="false">Normale</button>
+    <button type="button" role="radio" data-speed="rapide" aria-checked="false">Rapide</button>
+  </div>
+  <button id="dn" class="switch" type="button" role="switch" aria-checked="true">
+    <span>Jour et nuit selon l’heure réelle</span>
+    <span class="track" aria-hidden="true"><span class="knob"></span></span>
+  </button>
+  <div class="duo">
+    <button id="caps" class="switch" type="button" role="switch" aria-checked="true">
+      <span>Capitales</span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+    <button id="planes" class="switch" type="button" role="switch" aria-checked="true">
+      <span>Avions</span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+  </div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

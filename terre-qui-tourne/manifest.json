@@ -1,0 +1,30 @@
+{
+  "author" : {
+    "email" : "olivier.hoachuck@gmail.com",
+    "name" : "Olivier HO-A-CHUCK"
+  },
+  "category" : "education",
+  "createdBy" : {
+    "promptVersion" : "26",
+    "provider" : "llmproxy-creation"
+  },
+  "entry" : "index.html",
+  "icon" : {
+    "symbol" : "globe",
+    "tint" : "blue"
+  },
+  "id" : "E5A9F032-7D71-4D7F-80DD-40260DDD9189",
+  "mcp" : [
+
+  ],
+  "name" : "Terre qui tourne",
+  "networkOrigins" : [
+
+  ],
+  "permissions" : [
+    "location.read"
+  ],
+  "schemaVersion" : 1,
+  "summary" : "Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions qui volent autour et un point qui pulse à l'endroit où l'on se trouve.",
+  "version" : 3
+}

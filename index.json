@@ -263,6 +263,36 @@
       "summary" : "Un Tetris classique jouable sur iPhone avec des contrôles tactiles réactifs, du son, une musique désactivable séparément, un arrière-plan animé léger et la sauvegarde automatique de la partie en cours.",
       "updated" : "2026-10-13",
       "version" : 1
+    },
+    {
+      "author" : {
+        "email" : "olivier.hoachuck@gmail.com",
+        "name" : "Olivier HO-A-CHUCK"
+      },
+      "category" : "education",
+      "icon" : {
+        "symbol" : "globe",
+        "tint" : "blue"
+      },
+      "iconImage" : "icon.jpg",
+      "mcp" : [
+
+      ],
+      "name" : "Terre qui tourne",
+      "networkOrigins" : [
+
+      ],
+      "permissions" : [
+        "location.read"
+      ],
+      "shots" : [
+        "shots/1.jpg",
+        "shots/2.jpg"
+      ],
+      "slug" : "terre-qui-tourne",
+      "summary" : "Un globe terrestre animé qui tourne tout seul et qu'on peut faire pivoter avec le doigt, avec les capitales, des petits avions qui volent autour et un point qui pulse à l'endroit où l'on se trouve.",
+      "updated" : "2026-12-08",
+      "version" : 3
     }
   ],
   "publisher" : {
