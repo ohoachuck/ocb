@@ -57,6 +57,15 @@ html, body {
   margin: 0; text-align: center; font-size: 17px; font-weight: 650;
   letter-spacing: .04em; color: var(--head-ink);
 }
+.menu {
+  position: absolute; top: calc(env(safe-area-inset-top) + 0px);
+  right: calc(env(safe-area-inset-right) + 8px);
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--head-ink);
+  display: grid; place-items: center; opacity: .75;
+  transition: opacity .2s, color .2s, transform .3s;
+}
+.menu[aria-expanded="false"] { color: var(--accent); opacity: 1; transform: rotate(-90deg); }
 
 .panel {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
@@ -67,6 +76,11 @@ html, body {
   padding: 14px 16px calc(env(safe-area-inset-bottom) + 12px);
   display: grid; gap: 12px;
   user-select: none; -webkit-user-select: none;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, visibility 0s linear 0s;
+}
+.panel.collapsed {
+  transform: translateY(calc(100% + 8px)); opacity: 0; visibility: hidden;
+  transition: transform .35s cubic-bezier(.4,0,.6,1), opacity .35s, visibility 0s linear .35s;
 }
 .row { display: flex; align-items: center; gap: 14px; }
 button { font: inherit; color: inherit; user-select: none; -webkit-user-select: none; cursor: pointer; }

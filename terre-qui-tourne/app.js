@@ -8,7 +8,7 @@
     rapide: { label: 'Rapide · un tour en 10 s', period: 10 }
   };
 
-  let prefs = { speed: 'normale', dayNight: true, capitals: true, planes: true, ufos: true };
+  let prefs = { speed: 'normale', dayNight: true, capitals: true, planes: true, ufos: true, panelHidden: false };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (s && SPEEDS[s.speed]) prefs.speed = s.speed;
@@ -16,6 +16,7 @@
     if (s && typeof s.capitals === 'boolean') prefs.capitals = s.capitals;
     if (s && typeof s.planes === 'boolean') prefs.planes = s.planes;
     if (s && typeof s.ufos === 'boolean') prefs.ufos = s.ufos;
+    if (s && typeof s.panelHidden === 'boolean') prefs.panelHidden = s.panelHidden;
   } catch (e) { /* stockage indisponible */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -24,6 +25,7 @@
   const marksCv = $('marks'), mctx = marksCv.getContext('2d');
   const playBtn = $('play'), dnBtn = $('dn'), stateEl = $('state'), sunEl = $('sun');
   const capsBtn = $('caps'), planesBtn = $('planes'), ufosBtn = $('ufos');
+  const menuBtn = $('menu');
   const speedBtns = Array.from(document.querySelectorAll('#speeds button'));
 
   // ---------- état ----------
@@ -32,6 +34,7 @@
   let tilt = 0.35, zoom = 1, omega = 0;
   let dragging = false;
   let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, base = 100;
+  let tcy = 0, tbase = 100, laidOut = false;
 
   // ---------- aléatoire reproductible ----------
   function rng(seed) {
@@ -296,14 +299,33 @@
     W = window.innerWidth; H = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const top = head.getBoundingClientRect().bottom;
-    const bottom = panel.getBoundingClientRect().top;
-    cx = W / 2; cy = (top + bottom) / 2;
-    base = Math.max(60, Math.min(W, bottom - top) * 0.42);
+    const bottom = prefs.panelHidden ? H : H - panel.offsetHeight;
+    cx = W / 2; tcy = (top + bottom) / 2;
+    tbase = Math.max(60, Math.min(W, bottom - top) * 0.42);
+    if (!laidOut) { cy = tcy; base = tbase; laidOut = true; }
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     marksCv.width = cv.width; marksCv.height = cv.height;
     if (gl) gl.viewport(0, 0, cv.width, cv.height);
     drawStars();
   }
+
+  // ---------- menu des réglages ----------
+  function applyPanel() {
+    panel.classList.toggle('collapsed', prefs.panelHidden);
+    panel.setAttribute('aria-hidden', String(prefs.panelHidden));
+    try { panel.inert = prefs.panelHidden; } catch (e) {}
+    menuBtn.setAttribute('aria-expanded', String(!prefs.panelHidden));
+    menuBtn.setAttribute('aria-label', prefs.panelHidden ? 'Afficher les réglages' : 'Cacher les réglages');
+  }
+  menuBtn.addEventListener('click', () => {
+    prefs.panelHidden = !prefs.panelHidden; save();
+    applyPanel();
+    const top = head.getBoundingClientRect().bottom;
+    const bottom = prefs.panelHidden ? H : H - panel.offsetHeight;
+    tcy = (top + bottom) / 2;
+    tbase = Math.max(60, Math.min(W, bottom - top) * 0.42);
+  });
+  applyPanel();
 
   // ---------- soleil ----------
   function sun(date) {
@@ -740,6 +762,9 @@
   function frame(now) {
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
+    const ease = 1 - Math.exp(-dt * 7);
+    cy += (tcy - cy) * ease;
+    base += (tbase - base) * ease;
     if (!dragging) {
       const target = paused ? 0 : -2 * Math.PI / SPEEDS[prefs.speed].period;
       omega += (target - omega) * (1 - Math.exp(-dt * 1.3));
